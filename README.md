@@ -66,6 +66,39 @@ input, compounds that are common hits in unrelated perturbation experiments, and
 called genes absent from the input. The checks are aids to interpretation, not
 validation of the calls.
 
+## Browser interface
+
+``` r
+install.packages(c("shiny", "bslib", "DT"))   # once
+L1000PAI::pai_app()
+```
+
+`pai_app()` opens the same report in a web browser. The steps are:
+
+- upload a differential-expression table (CSV, TSV or XLSX), or use the bundled example;
+- check which gene column and ranking statistic will be used;
+- run the report;
+- download the PDF, the Excel workbook and the result object.
+
+The gene, compound and pathway tabs draw the main plots of the package. The number of items, the direction and
+the pathway collection can be changed on the page. Rows selected in a table are shown in the evidence card, and
+every plot can be saved as PDF or PNG. A saved result (`_objects.rds`) opens without scoring again.
+
+The interface runs on your computer. A report takes 4-5 minutes and about 6 GB of memory.
+
+### Without installing R
+
+The container image serves the same interface:
+
+``` sh
+docker run --rm -p 3838:3838 -v l1000pai-cache:/cache ghcr.io/yilin1107/l1000pai:1.2.0
+```
+
+Then open <http://localhost:3838>.
+- **Memory:** give Docker at least 8 GB.
+- **Libraries:** the L1000 libraries are downloaded into the `l1000pai-cache` volume at the first run.
+- **Building the image yourself:** run `docker build -f docker/Dockerfile -t l1000pai .` from the repository root.
+
 ## Main ideas
 
 `L1000PAI` supports two related perturbation-analysis settings.

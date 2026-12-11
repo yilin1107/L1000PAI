@@ -22,3 +22,5 @@
 ^_local$
 ^README\.html$
 ^\.zenodo\.json$
+^docker$
+^\.dockerignore$

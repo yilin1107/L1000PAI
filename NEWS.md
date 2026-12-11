@@ -1,3 +1,35 @@
+# L1000PAI 1.2.0
+
+## Browser interface
+
+- `pai_app()` opens the one-call report in a web browser. Upload a
+  differential-expression table (CSV, TSV or XLSX), or use the bundled example,
+  check which gene column and ranking statistic will be used, run
+  `pai_deg_report()`, and download the PDF report, the Excel workbook and the
+  result object.
+- The gene, compound and pathway tabs draw the package's plots of the result
+  (`pai_dotplot()`, `pai_armplot()`, `pai_evidence_card()`,
+  `pai_familyplot()`, `pai_ladder()`, `pai_gobubble()`, `pai_armmap()`,
+  `pai_pathwayplot()`). The number of items, the direction and the pathway
+  collection can be changed on the page. Rows selected in a table are shown in
+  the evidence card, and every plot can be downloaded as PDF or PNG.
+- A saved result (the `_objects.rds` file of a report) can be opened without
+  scoring again; `allow_rds = FALSE` turns this off on shared servers.
+- The interface runs in the local R session. shiny, bslib and DT are suggested
+  packages, needed only for `pai_app()`.
+- Example input: `inst/extdata/example/GSE47042_MCF7_nutlin3a_ranking.csv`, the
+  GSE47042 ranking (MCF7, Nutlin-3a vs vehicle; limma moderated t; 14,818 genes).
+
+## Container
+
+- `docker/Dockerfile` builds an image that serves `pai_app()` on port 3838.
+  The L1000 libraries are not in the image; they are downloaded at the first run
+  into a volume mounted at `/cache`.
+- `.github/workflows/docker.yml` builds the image for a version tag and
+  publishes it to the GitHub Container Registry.
+
+No scoring, report or plotting function changed; results are identical to 1.1.1.
+
 # L1000PAI 1.1.1
 
 The scoring functions are unchanged: the activity scores, P values and calls of

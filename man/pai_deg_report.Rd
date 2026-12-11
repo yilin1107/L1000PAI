@@ -136,5 +136,8 @@ pai_deg_report(res, contrast = "Knockdown vs control", out_dir = "L1000PAI_repor
 }
 \seealso{
 \code{\link[=run_l1000_pai]{run_l1000_pai()}}, \code{\link[=pai_report]{pai_report()}} for a one-page figure of a single library.
+
+Other report: 
+\code{\link{pai_app}()}
 }
 \concept{report}

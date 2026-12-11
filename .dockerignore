@@ -1,0 +1,10 @@
+.git
+.github
+.Rproj.user
+*.Rcheck
+*.tar.gz
+tmp
+_local
+submission
+doc
+Meta
