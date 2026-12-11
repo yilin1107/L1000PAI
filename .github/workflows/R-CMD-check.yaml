@@ -122,7 +122,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           dependencies: '"hard"'
-          extra-packages: any::rcmdcheck, any::testthat, any::knitr, any::rmarkdown, bioc::BiocStyle, any::ggplot2, any::ggrepel, github::yilin1107/L1000PAIdata@v1.0.0
+          extra-packages: any::rcmdcheck, any::testthat, any::knitr, any::rmarkdown, bioc::BiocStyle, any::ggplot2, any::ggrepel, any::shiny, any::bslib, any::DT, github::yilin1107/L1000PAIdata@v1.0.0
           needs: check
       - name: Download and verify the crispr, chem and kinase/GPCR libraries
         shell: Rscript {0}
