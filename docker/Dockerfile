@@ -18,7 +18,7 @@ ENV LANG=C.UTF-8 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libcurl4-openssl-dev libssl-dev libxml2-dev libglpk-dev zlib1g-dev \
         libcairo2-dev libfontconfig1-dev libfreetype6-dev libharfbuzz-dev libfribidi-dev \
-        libpng-dev libjpeg-dev libtiff5-dev fonts-liberation fonts-dejavu-core \
+        libpng-dev libjpeg-dev libtiff5-dev libuv1-dev fonts-liberation fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 # Dependencies first, so that a change in the package code does not reinstall them.

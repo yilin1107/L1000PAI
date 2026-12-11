@@ -18,11 +18,27 @@ listed <- function(file, fields) {
   setdiff(x[nzchar(x)], c("R", rownames(installed.packages(priority = "base"))))
 }
 
+# Shared libraries that installed packages link to but the system does not provide. The binary packages
+# of the CRAN mirror expect some system libraries at run time (for example libuv for fs).
+unresolved <- function() {
+  so <- list.files(.libPaths(), pattern = "[.]so$", recursive = TRUE, full.names = TRUE)
+  out <- lapply(so, function(f) {
+    x <- suppressWarnings(system2("ldd", shQuote(f), stdout = TRUE, stderr = FALSE))
+    x <- grep("not found", x, value = TRUE)
+    if (length(x)) paste0(basename(dirname(dirname(f))), ": ", trimws(sub("=>.*$", "", x)))
+  })
+  sort(unique(unlist(out)))
+}
+
 need <- function(pkgs) {
   missing <- setdiff(pkgs, rownames(installed.packages()))
   if (length(missing)) BiocManager::install(missing, update = FALSE, ask = FALSE)
   still <- setdiff(pkgs, rownames(installed.packages()))
-  if (length(still)) stop("Not installed: ", paste(still, collapse = ", "), call. = FALSE)
+  if (length(still)) {
+    lib <- unresolved()
+    if (length(lib)) message("System libraries that are missing:\n", paste0("  ", lib, collapse = "\n"))
+    stop("Not installed: ", paste(still, collapse = ", "), call. = FALSE)
+  }
   invisible(pkgs)
 }
 
@@ -41,3 +57,6 @@ need(listed(file.path(src, "DESCRIPTION"), c("Depends", "Imports")))
 install.packages(src, repos = NULL, type = "source")
 stopifnot(requireNamespace("L1000PAIdata", quietly = TRUE),
           identical(as.character(utils::packageVersion("L1000PAIdata")), sub("^v", "", data_tag)))
+
+lib <- unresolved()
+if (length(lib)) stop("System libraries that are missing:\n", paste0("  ", lib, collapse = "\n"), call. = FALSE)
