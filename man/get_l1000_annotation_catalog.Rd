@@ -12,7 +12,7 @@ get_l1000_annotation_catalog(
 \arguments{
 \item{library}{One of \code{available_l1000_annotation_catalogs()}.}
 
-\item{version}{For \code{chem} only: \code{"3.0.1"} (default) or \code{"legacy"}. Ignored
+\item{version}{For \code{chem} only: \code{"3.0.2"} (default) or \code{"legacy"}. Ignored
 for the other libraries.}
 }
 \value{
@@ -23,7 +23,7 @@ Load the packaged annotation catalog used to annotate \code{chem}, \code{ligand}
 \code{kinase_gpcr} results.
 }
 \details{
-For \code{chem}, the default is the taxonomy 3.0.1 call for each compound: the
+For \code{chem}, the default is the taxonomy 3.0.2 call for each compound: the
 primary target genes and action, three class levels (\code{TargetClass},
 \code{FamilyClass}, \code{BroadClass}), the evidence tier (\code{A} curated mechanism in
 ChEMBL, the Guide to PHARMACOLOGY or LINCS 2020, or an author decision;

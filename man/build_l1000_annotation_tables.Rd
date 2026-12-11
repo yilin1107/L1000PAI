@@ -12,8 +12,8 @@ build_l1000_annotation_tables(x, library = NULL, version = NULL)
 \item{library}{Optional library name when \code{x} is not an \code{L1000PAIResult}
 object.}
 
-\item{version}{For \code{chem} results: annotation version, \code{"3.0.1"} (default)
-or \code{"legacy"}. Version 3.0.1 summarizes by \code{BroadClass}, \code{FamilyClass}
+\item{version}{For \code{chem} results: annotation version, \code{"3.0.2"} (default)
+or \code{"legacy"}. Version 3.0.2 summarizes by \code{BroadClass}, \code{FamilyClass}
 and \code{TargetClass}; \code{"legacy"} by \code{BigClass}, \code{MechanismClass} and
 \code{TargetFamily}.}
 }

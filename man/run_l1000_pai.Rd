@@ -77,7 +77,13 @@ the library type.}
 
 \item{p_adjust_method}{Multiple-testing adjustment method for GSEA.}
 
-\item{seed}{Logical; whether to enable seeded execution in GSEA.}
+\item{seed}{Logical; whether to enable seeded execution in GSEA. Seeded
+execution follows the clusterProfiler/DOSE convention
+\code{set.seed(.Random.seed)} immediately before fgsea. Because \code{set.seed()}
+uses only the first element of \code{.Random.seed} (the generator code), this
+resets the generator to the same state whatever seed was set before, so
+seeded results are reproducible but do not depend on \code{rng_seed}. To draw a
+different Monte Carlo stream, call \code{\link[=set.seed]{set.seed()}} and use \code{seed = FALSE}.}
 
 \item{by}{GSEA backend. One of \code{"fgsea"} or \code{"DOSE"}.}
 
@@ -104,7 +110,8 @@ annotation tables are collected automatically for supported
 libraries (\code{chem}, \code{ligand}, \code{kinase_gpcr}). Default is \code{TRUE}.}
 
 \item{rng_seed}{Optional explicit integer RNG seed passed to
-\code{\link[=run_l1000_gsea]{run_l1000_gsea()}}.}
+\code{\link[=run_l1000_gsea]{run_l1000_gsea()}}. It enables seeded execution; because of the reset
+described under \code{seed}, its value does not change the results.}
 
 \item{keep_all_terms}{Logical; retain the complete size-eligible term
 universe when the fgsea backend cannot estimate a p-value for a pathway.

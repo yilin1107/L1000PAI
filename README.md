@@ -63,7 +63,8 @@ knockouts and which compounds does the contrast resemble? Which pathways? What
 should be checked before drawing conclusions?). Seven quality checks flag
 weak coverage, few calls, many Discordant pairs, a proliferation signal in the
 input, compounds that are common hits in unrelated perturbation experiments, and
-called genes absent from the input.
+called genes absent from the input. The checks are aids to interpretation, not
+validation of the calls.
 
 ## Main ideas
 
@@ -419,6 +420,37 @@ Recommended usage:
 - use `by = "DOSE", nPerm = 1000` when needed for backend compatibility
 - avoid manually passing `nPerm` to `fgsea` mode
 
+### Reproducing published results
+
+The fgsea multilevel P values are Monte Carlo estimates, and their
+implementation has changed between Bioconductor releases. With the same seed,
+newer releases (for example fgsea 1.38.0, clusterProfiler 4.20.2 and DOSE
+4.6.0) give the same normalised enrichment scores as the releases used for the
+L1000PAI manuscript, within 3e-6, but some P values differ, so some calls near
+the threshold change between called and not called. To reproduce published
+results exactly, install the Bioconductor 3.20 releases of the three scoring
+packages (fgsea 1.32.4, DOSE 4.0.1, clusterProfiler 4.14.6) into a separate
+library and put it first on the library path:
+
+```r
+source(system.file("scripts", "install_pinned_scoring_packages.R",
+                   package = "L1000PAI"))   # into ./pai_scoring_lib or PAI_SCORING_LIB
+# then, in a new R session:
+.libPaths(c("pai_scoring_lib", .libPaths()))
+library(L1000PAI)
+```
+
+The three packages are built from source (Windows needs Rtools); everything
+else stays as installed. With these releases, scoring every term of a ranking
+of more than 30,000 genes (`keep_all_terms = TRUE`) can need about 6 GB of
+memory.
+
+Seeded runs (`seed = TRUE`, the default in `pai_deg_report()`) reset the
+random-number generator to the same state before fgsea, as clusterProfiler
+and DOSE do, so they reproduce exactly whatever value `rng_seed` has. To see
+how much the Monte Carlo P values move, score again after `set.seed()` with
+`seed = FALSE`.
+
 ## Interpretation
 
 For paired libraries, the interpretation of `Activated` / `Inhibited`
@@ -439,7 +471,7 @@ For single-signature libraries, default classes include:
 - `Negative_enrichment`
 - `Not_significant`
 
-## Chem compound annotation (taxonomy 3.0.1)
+## Chem compound annotation (taxonomy 3.0.2)
 
 Each of the 5,425 paired Chem perturbagens has a mechanism call built from
 public databases. The compound is matched by structure (LINCS 2020 InChIKey
@@ -455,9 +487,13 @@ targets, the LINCS 2020 compound annotation, or ChEMBL bioactivity
 - three class levels (`TargetClass`, `FamilyClass`, `BroadClass`) and the
   record identifiers behind it.
 
-Where the databases are known to be wrong, an author decision replaces them
-and is listed in `get_chem_family_catalog("curation_log")` (for example,
-mubritinib is assigned to mitochondrial complex I rather than ERBB2).
+Where the databases are known to be wrong or misleading, an author decision
+replaces or relabels them and is listed in
+`get_chem_family_catalog("curation_log")`. Mubritinib is assigned to
+mitochondrial complex I rather than ERBB2. RG-7388 and AMG-232, whose ChEMBL
+mechanism names the MDM2-p53 interaction, are labelled MDM2-p53 interaction
+inhibitors with primary gene MDM2; this relabel is the only difference between
+taxonomy 3.0.2 (L1000PAI 1.1.1) and 3.0.1 (L1000PAI 1.1.0).
 
 ``` r
 calls <- get_l1000_annotation_catalog("chem")            # one row per compound
@@ -563,7 +599,7 @@ The package code is released under the MIT license. The signature
 libraries are not part of the package and remain under the terms of
 their providers.
 
-The Chem taxonomy 3.0.1 data files in `inst/extdata/annotation_catalogs/v3`
+The Chem taxonomy 3.0.2 data files in `inst/extdata/annotation_catalogs/v3`
 are adapted from ChEMBL (CC BY-SA 3.0) and the Guide to PHARMACOLOGY (ODbL /
 CC BY-SA 4.0) and are released under CC BY-SA 4.0; see `LICENSE_DATA.md` in
 that folder. Please cite ChEMBL and the Guide to PHARMACOLOGY when you use

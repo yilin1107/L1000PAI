@@ -1,9 +1,23 @@
 # Internal cache for the versioned Chem-family taxonomy.
 .chem_family_catalog_cache <- new.env(parent = emptyenv())
 
-.supported_chem_family_versions <- function() c("3.0.1", "2.0.0")
+.supported_chem_family_versions <- function() c("3.0.2", "2.0.0")
 
-.default_chem_family_version <- function() "3.0.1"
+.default_chem_family_version <- function() "3.0.2"
+
+# Taxonomy 3.0.2 (L1000PAI 1.1.1) replaced 3.0.1, which is no longer shipped. Code written for 1.1.0 that names
+# "3.0.1" gets 3.0.2 with a warning; any other version must be one of the packaged versions.
+.chem_family_version_arg <- function(version) {
+  if (identical(version, "3.0.1")) {
+    warning(
+      "Chem taxonomy 3.0.1 was replaced by 3.0.2 in L1000PAI 1.1.1 (RG-7388 and AMG-232 are now labelled ",
+      "MDM2-p53 interaction inhibitors with primary gene MDM2; see NEWS.md). Using 3.0.2.",
+      call. = FALSE
+    )
+    return("3.0.2")
+  }
+  match.arg(version, .supported_chem_family_versions())
+}
 
 .chem_family_component_files <- function(version = .default_chem_family_version()) {
   switch(
@@ -15,8 +29,8 @@
       source_registry = "v2/chem_source_registry_v2.csv",
       manifest = "v2/chem_taxonomy_v2_manifest.csv"
     ),
-    # 3.0.1 shares the v2 identity layer (term registry) unchanged
-    "3.0.1" = c(
+    # 3.0.2 shares the v2 identity layer (term registry) unchanged
+    "3.0.2" = c(
       term_registry = "v2/chem_term_registry_v2.csv",
       family_registry = "v3/chem_family_registry_v3.csv",
       membership = "v3/chem_family_membership_v3.csv",
@@ -55,20 +69,24 @@ available_chem_family_versions <- function() {
 #' annotation catalog returned by [get_l1000_annotation_catalog()]. It stores a
 #' complete exact-term registry plus many-to-many family memberships.
 #'
-#' Version 3.0.1 (the default) keeps the v2 term registry and families, adds
+#' Version 3.0.2 (the default) keeps the v2 term registry and families, adds
 #' `MICROTUBULE_TARGETING`, and grades every membership: `A` the v3 family rule
 #' is met by a call that two independent sources support; `B` a curated v2
 #' member that v3 evidence does not contradict; `C` the rule is met by a
 #' single source only; `U` a v2 member contradicted by v3 evidence, or a
 #' membership removed by an author decision. It also provides the per-term v3
 #' call (`term_annotation`), the evidence records behind it (`evidence`) and
-#' the author decisions that override the database evidence (`curation_log`).
+#' the author decisions that override or relabel the database evidence
+#' (`curation_log`). Version 3.0.2 differs from 3.0.1 (L1000PAI 1.1.0) only in
+#' two such decisions: RG-7388 and AMG-232 are labelled MDM2-p53 interaction
+#' inhibitors with primary gene `MDM2`; their tier, confidence and family
+#' memberships are unchanged. `version = "3.0.1"` returns 3.0.2 with a warning.
 #' Version 2.0.0 is the frozen v2 taxonomy.
 #'
 #' @param component One of `term_registry`, `family_registry`, `membership`,
-#'   `source_registry`, `manifest`, and for version 3.0.1 also
+#'   `source_registry`, `manifest`, and for version 3.0.2 also
 #'   `term_annotation`, `evidence` and `curation_log`.
-#' @param version Taxonomy version, `"3.0.1"` (default) or `"2.0.0"`.
+#' @param version Taxonomy version, `"3.0.2"` (default) or `"2.0.0"`.
 #'
 #' @return A data.frame containing the requested frozen taxonomy component.
 #' @export
@@ -77,10 +95,10 @@ get_chem_family_catalog <- function(
       "term_registry", "family_registry", "membership",
       "source_registry", "manifest", "term_annotation", "evidence", "curation_log"
     ),
-    version = "3.0.1"
+    version = "3.0.2"
 ) {
   component <- match.arg(component)
-  version <- match.arg(version, .supported_chem_family_versions())
+  version <- .chem_family_version_arg(version)
   cache_key <- paste(version, component, sep = "::")
 
   if (exists(cache_key, envir = .chem_family_catalog_cache, inherits = FALSE)) {
@@ -122,12 +140,12 @@ get_chem_family_catalog <- function(
 #'   `perturbagen` or `term` column.
 #' @param family_level One of `direct_moa`, `pathway_context`, or `all`.
 #' @param evidence_tier Membership evidence tiers to retain. Defaults to A and
-#'   B. In version 3.0.1 this keeps memberships supported by two independent
+#'   B. In version 3.0.2 this keeps memberships supported by two independent
 #'   sources (A) and curated v2 memberships that v3 evidence does not
 #'   contradict (B); add `"C"` for single-source candidates.
 #' @param include_unmapped If `TRUE`, retain input rows without a membership at
 #'   the requested level.
-#' @param version Chem-family taxonomy version, `"3.0.1"` (default) or `"2.0.0"`.
+#' @param version Chem-family taxonomy version, `"3.0.2"` (default) or `"2.0.0"`.
 #'
 #' @return A long-format data.frame. A result can occur more than once when its
 #'   analysis unit belongs to multiple families.
@@ -137,10 +155,10 @@ annotate_chem_families <- function(
     family_level = c("direct_moa", "pathway_context", "all"),
     evidence_tier = c("A", "B"),
     include_unmapped = TRUE,
-    version = "3.0.1"
+    version = "3.0.2"
 ) {
   family_level <- match.arg(family_level)
-  version <- match.arg(version, .supported_chem_family_versions())
+  version <- .chem_family_version_arg(version)
   allowed_tiers <- c("A", "B", "C", "U")
   if (!is.character(evidence_tier) || length(evidence_tier) == 0L ||
       !all(evidence_tier %in% allowed_tiers)) {
@@ -245,23 +263,23 @@ annotate_chem_families <- function(
 #' Verify the packaged Chem-family taxonomy
 #'
 #' Runs schema, key, foreign-key, pair-coverage, alias-collapse and outcome-
-#' firewall checks, plus version-specific checks (for 3.0.1: tier coding,
+#' firewall checks, plus version-specific checks (for 3.0.2: tier coding,
 #' complete per-term annotation, every direct family populated at the default
 #' tiers, and no LINCS source text in the evidence table). SHA-256 verification
 #' is optional because it requires the suggested `digest` package.
 #'
 #' @param verify_hash Recompute packaged-table SHA-256 hashes.
 #' @param stop_on_error Stop when any check fails.
-#' @param version Chem-family taxonomy version, `"3.0.1"` (default) or `"2.0.0"`.
+#' @param version Chem-family taxonomy version, `"3.0.2"` (default) or `"2.0.0"`.
 #'
 #' @return A data.frame containing one row per integrity check.
 #' @export
 verify_chem_family_catalogs <- function(
     verify_hash = FALSE,
     stop_on_error = TRUE,
-    version = "3.0.1"
+    version = "3.0.2"
 ) {
-  version <- match.arg(version, .supported_chem_family_versions())
+  version <- .chem_family_version_arg(version)
   term <- get_chem_family_catalog("term_registry", version)
   family <- get_chem_family_catalog("family_registry", version)
   membership <- get_chem_family_catalog("membership", version)
@@ -291,7 +309,7 @@ verify_chem_family_catalogs <- function(
   preferred_n <- tapply(as.integer(term$preferred_for_analysis), term$analysis_unit_id, sum)
   add_check("one_preferred_term_per_unit", all(preferred_n == 1L), paste("units=", length(preferred_n)))
   tables <- list(term, family, membership, source)
-  if (version == "3.0.1") {
+  if (version == "3.0.2") {
     annotation <- get_chem_family_catalog("term_annotation", version)
     evidence <- get_chem_family_catalog("evidence", version)
     tables <- c(tables, list(annotation, evidence))
@@ -304,7 +322,7 @@ verify_chem_family_catalogs <- function(
   add_check("tanespimycin_alias", identical(alias_units[["17-AAG"]], alias_units[["Tanespimycin"]]), "17-AAG/Tanespimycin")
   add_check("ixazomib_program", identical(alias_units[["Ixazomib"]], alias_units[["MLN-9708"]]), "Ixazomib/MLN-9708")
 
-  if (version == "3.0.1") {
+  if (version == "3.0.2") {
     add_check("membership_tiers", all(membership$evidence_tier %in% c("A", "B", "C", "U")), paste(sort(unique(membership$evidence_tier)), collapse = ","))
     add_check("annotation_terms", nrow(annotation) == nrow(term) && setequal(annotation$library_term, term$library_term), paste("rows=", nrow(annotation)))
     add_check("annotation_tiers", all(annotation$tier %in% c("A", "B", "C", "D", "U", "X")), paste(sort(unique(annotation$tier)), collapse = ","))
@@ -317,8 +335,18 @@ verify_chem_family_catalogs <- function(
     add_check("no_lincs_source_text", all(is.na(evidence$label[lm]) & is.na(evidence$detail[lm])), paste("LM rows=", sum(lm)))
     add_check("evidence_terms_fk", all(evidence$library_term %in% term$library_term), "library_term")
     curation <- get_chem_family_catalog("curation_log", version)
-    curated <- annotation[annotation$library_term %in% curation$library_term, , drop = FALSE]
-    add_check("author_decisions_applied", all(curated$primary_source == "AU" & curated$confidence == "author_curated"), paste("decisions=", nrow(curation)))
+    # reassign_mechanism: the decision becomes the call; relabel_target: the database call is kept and only the
+    # primary genes and the target label are replaced
+    reassign <- annotation[match(curation$library_term[curation$decision == "reassign_mechanism"], annotation$library_term), , drop = FALSE]
+    relabel <- curation[curation$decision == "relabel_target", , drop = FALSE]
+    relabelled <- annotation[match(relabel$library_term, annotation$library_term), , drop = FALSE]
+    add_check(
+      "author_decisions_applied",
+      all(curation$decision %in% c("reassign_mechanism", "relabel_target")) &&
+        all(reassign$primary_source == "AU" & reassign$confidence == "author_curated") &&
+        all(relabelled$primary_source %in% c("CM", "GP", "LM") & relabelled$class_target == relabel$class_target),
+      paste("decisions=", nrow(curation))
+    )
   }
 
   if (isTRUE(verify_hash)) {

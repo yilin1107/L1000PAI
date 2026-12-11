@@ -40,7 +40,11 @@ columns \code{gene} and \code{stat}.}
 
 \item{p_adjust_method}{Multiple-testing correction method.}
 
-\item{seed}{Logical.}
+\item{seed}{Logical; seeded execution. As in clusterProfiler/DOSE, the
+generator is reset with \code{set.seed(.Random.seed)} immediately before fgsea,
+which gives the same state whatever seed was set before; seeded results
+are reproducible but do not depend on the seed value. Use \code{seed = FALSE}
+after \code{\link[=set.seed]{set.seed()}} to draw a different Monte Carlo stream.}
 
 \item{by}{GSEA backend. One of \code{"fgsea"} or \code{"DOSE"}.
 If clusterProfiler no longer exposes its legacy \code{by} argument,
@@ -54,8 +58,8 @@ it is never silently replaced with a different enrichment engine.}
 \code{by = "DOSE"}, defaults to \code{1000}.}
 
 \item{rng_seed}{Optional explicit integer RNG seed. When supplied, it is set
-immediately before GSEA and also enables the backend's seeded execution.
-This is preferred over relying on the session's pre-existing RNG state.}
+immediately before GSEA and also enables the backend's seeded execution,
+whose reset (see \code{seed}) makes the result independent of this value.}
 
 \item{keep_all_terms}{Logical; for the \code{"fgsea"} backend, restore every
 size-eligible pathway that the backend evaluated, including pathways for

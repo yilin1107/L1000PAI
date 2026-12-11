@@ -9,7 +9,11 @@
 #' @param eps Boundary for p-value calculation.
 #' @param pvalue_cutoff P-value cutoff.
 #' @param p_adjust_method Multiple-testing correction method.
-#' @param seed Logical.
+#' @param seed Logical; seeded execution. As in clusterProfiler/DOSE, the
+#'   generator is reset with `set.seed(.Random.seed)` immediately before fgsea,
+#'   which gives the same state whatever seed was set before; seeded results
+#'   are reproducible but do not depend on the seed value. Use `seed = FALSE`
+#'   after [set.seed()] to draw a different Monte Carlo stream.
 #' @param by GSEA backend. One of `"fgsea"` or `"DOSE"`.
 #'   If clusterProfiler no longer exposes its legacy `by` argument,
 #'   `"fgsea"` is run directly through `fgsea::fgsea()`.
@@ -19,8 +23,8 @@
 #' @param nPerm Number of permutations for the `"DOSE"` backend. If `NULL` and
 #'   `by = "DOSE"`, defaults to `1000`.
 #' @param rng_seed Optional explicit integer RNG seed. When supplied, it is set
-#'   immediately before GSEA and also enables the backend's seeded execution.
-#'   This is preferred over relying on the session's pre-existing RNG state.
+#'   immediately before GSEA and also enables the backend's seeded execution,
+#'   whose reset (see `seed`) makes the result independent of this value.
 #' @param keep_all_terms Logical; for the `"fgsea"` backend, restore every
 #'   size-eligible pathway that the backend evaluated, including pathways for
 #'   which adaptive multilevel p-value estimation returned `NA`. Such rows are

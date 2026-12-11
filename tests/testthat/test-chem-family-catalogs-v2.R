@@ -4,7 +4,7 @@ test_that("Chem family v2 catalogs satisfy frozen schema", {
   membership <- get_chem_family_catalog("membership", version = "2.0.0")
   source <- get_chem_family_catalog("source_registry", version = "2.0.0")
 
-  expect_setequal(available_chem_family_versions(), c("3.0.1", "2.0.0"))
+  expect_setequal(available_chem_family_versions(), c("3.0.2", "2.0.0"))
   expect_equal(nrow(term), 5425L)
   expect_equal(sum(term$curation_status == "mechanism_curated_v2"), 80L)
   expect_identical(anyDuplicated(term$library_term_id), 0L)

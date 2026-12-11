@@ -49,7 +49,9 @@ pai_term_table <- function(e) {
   score <- stats::setNames(df$activity_score, gene)
   t <- e$table; t$key <- paste(t$collection, t$ID, sep = "|")
   keys <- unique(t$key)
-  get <- function(d, col) { z <- t[t$direction == d, ]; stats::setNames(z[[col]], z$key)[keys] }
+  # one value per term, NA where the term was not tested in direction d; named by term so that
+  # data.frame() never meets a missing row name
+  get <- function(d, col) { z <- t[t$direction == d, ]; stats::setNames(z[[col]][match(keys, z$key)], keys) }
   pa <- get("Activated", "p.adjust"); pi_ <- get("Inhibited", "p.adjust")
   ga <- get("Activated", "geneID"); gi <- get("Inhibited", "geneID")
   first <- t[!duplicated(t$key), ]; first <- first[match(keys, first$key), ]

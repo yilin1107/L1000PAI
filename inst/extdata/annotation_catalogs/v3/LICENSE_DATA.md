@@ -1,4 +1,4 @@
-# Licence of the Chem taxonomy 3.0.1 data files
+# Licence of the Chem taxonomy 3.0.2 data files
 
 The files in this folder are data, not code. The MIT licence of the L1000PAI
 package code does not apply to them.

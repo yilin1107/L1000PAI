@@ -24,7 +24,13 @@
 #' @param eps Boundary for p-value calculation in GSEA.
 #' @param pvalue_cutoff GSEA p-value cutoff.
 #' @param p_adjust_method Multiple-testing adjustment method for GSEA.
-#' @param seed Logical; whether to enable seeded execution in GSEA.
+#' @param seed Logical; whether to enable seeded execution in GSEA. Seeded
+#'   execution follows the clusterProfiler/DOSE convention
+#'   `set.seed(.Random.seed)` immediately before fgsea. Because `set.seed()`
+#'   uses only the first element of `.Random.seed` (the generator code), this
+#'   resets the generator to the same state whatever seed was set before, so
+#'   seeded results are reproducible but do not depend on `rng_seed`. To draw a
+#'   different Monte Carlo stream, call [set.seed()] and use `seed = FALSE`.
 #' @param by GSEA backend. One of `"fgsea"` or `"DOSE"`.
 #' @param nPerm Number of permutations for the `"DOSE"` backend. If `NULL` and
 #'   `by = "DOSE"`, defaults to `1000`.
@@ -41,7 +47,8 @@
 #'   annotation tables are collected automatically for supported
 #'   libraries (`chem`, `ligand`, `kinase_gpcr`). Default is `TRUE`.
 #' @param rng_seed Optional explicit integer RNG seed passed to
-#'   [run_l1000_gsea()].
+#'   [run_l1000_gsea()]. It enables seeded execution; because of the reset
+#'   described under `seed`, its value does not change the results.
 #' @param keep_all_terms Logical; retain the complete size-eligible term
 #'   universe when the fgsea backend cannot estimate a p-value for a pathway.
 #'   Such terms receive conservative `pvalue = 1` and `NES = 0`. Default is

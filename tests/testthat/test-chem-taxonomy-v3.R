@@ -1,6 +1,7 @@
-test_that("Chem taxonomy 3.0.1 is the default and passes verification", {
-  expect_identical(formals(get_chem_family_catalog)$version, "3.0.1")
-  expect_identical(formals(annotate_chem_families)$version, "3.0.1")
+test_that("Chem taxonomy 3.0.2 is the default and passes verification", {
+  expect_identical(formals(get_chem_family_catalog)$version, "3.0.2")
+  expect_identical(formals(annotate_chem_families)$version, "3.0.2")
+  expect_identical(unique(get_chem_family_catalog("term_annotation")$taxonomy_version), "3.0.2")
   qa <- verify_chem_family_catalogs(
     verify_hash = requireNamespace("digest", quietly = TRUE),
     stop_on_error = FALSE
@@ -107,4 +108,35 @@ test_that("author decisions override the database evidence", {
   expect_identical(removed$curation_status, "author_override_excluded")
   # rotenone: LINCS writes MT-ND1 as ND1, an alias HGNC also lists for IVNS1ABP
   expect_identical(ann$primary_genes[ann$library_term == "Rotenone"], "MT-ND1")
+})
+
+test_that("MDM2-p53 interaction inhibitors are labelled by the interaction (3.0.2)", {
+  ann <- get_chem_family_catalog("term_annotation")
+  log <- get_chem_family_catalog("curation_log")
+  for (term in c("RG-7388", "AMG-232")) {
+    a <- ann[ann$library_term == term, , drop = FALSE]
+    expect_identical(a$primary_genes, "MDM2")
+    expect_identical(a$class_target, "MDM2-p53 interaction inhibitor")
+    expect_identical(a$primary_source, "CM")          # the database call is kept
+    expect_identical(a$confidence, "corroborated")
+    expect_identical(a$tier, "A")
+    expect_identical(a$class_family, ann$class_family[ann$library_term == "Nutlin-3"])
+    expect_identical(log$decision[log$library_term == term], "relabel_target")
+  }
+  expect_match(log$evidence[log$library_term == "RG-7388"], "PMID:23808545")
+  ev <- get_chem_family_catalog("evidence")
+  expect_setequal(ev$library_term[ev$source_family == "AU"], log$library_term)
+  # family membership is unchanged by the relabel
+  fam <- annotate_chem_families(data.frame(perturbagen = c("RG-7388", "AMG-232"), activity_score = 1),
+    family_level = "direct_moa", include_unmapped = FALSE)
+  expect_true(all(c("RG-7388", "AMG-232") %in% fam$compound_name[fam$family_id == "MDM2_ANTAGONIST"]))
+  expect_false(any(grepl("TP53 inhibitor", ann$class_target[ann$library_term %in% c("RG-7388", "AMG-232")])))
+})
+
+test_that("version 3.0.1 is answered with 3.0.2 and a warning", {
+  expect_warning(x <- get_chem_family_catalog("curation_log", version = "3.0.1"), "replaced by 3.0.2")
+  expect_identical(x, get_chem_family_catalog("curation_log"))
+  expect_warning(cat <- get_l1000_annotation_catalog("chem", version = "3.0.1"), "replaced by 3.0.2")
+  expect_identical(cat, get_l1000_annotation_catalog("chem"))
+  expect_error(get_chem_family_catalog("curation_log", version = "9.9.9"))
 })

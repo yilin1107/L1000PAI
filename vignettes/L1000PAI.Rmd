@@ -519,7 +519,7 @@ For single-signature libraries, default classes include:
 
 ## Versioned Chem-family taxonomy
 
-Chem taxonomy 3.0.1 (the default) gives every Chem compound a mechanism call
+Chem taxonomy 3.0.2 (the default) gives every Chem compound a mechanism call
 from public databases (ChEMBL drug mechanisms, Guide to PHARMACOLOGY primary
 targets, LINCS 2020 annotation, ChEMBL bioactivity) with an evidence tier, a
 confidence flag and the record identifiers, and grades the strict family

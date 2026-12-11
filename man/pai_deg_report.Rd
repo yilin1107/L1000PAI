@@ -46,7 +46,9 @@ enrichment display of the package; \code{"core"} the overview, the top terms and
 
 \item{excel}{Write the Excel workbook (default \code{TRUE}).}
 
-\item{seed}{Seed of every random step, so that a report can be repeated exactly.}
+\item{seed}{Seed passed to the scoring and pathway functions and used for the proliferation check,
+so that a report can be repeated exactly. The L1000 scoring uses seeded execution, which resets the
+generator to a fixed state (see \code{\link[=run_l1000_pai]{run_l1000_pai()}}), so its results do not depend on this value.}
 
 \item{results}{Optional \code{list(crispr = , chem = )} of \code{L1000PAIResult} objects already computed
 from the same table with \code{\link[=run_l1000_pai]{run_l1000_pai()}} at the settings above, to skip scoring.}
@@ -87,9 +89,11 @@ tested genes, not only the significant ones.
 \strong{Scoring.} Both libraries are scored with \code{\link[=run_l1000_pai]{run_l1000_pai()}} in paired mode (fgsea, gene sets of
 10-500 genes, eps 1e-10, observed-tail P values, Benjamini-Hochberg adjustment over pairs; a call
 needs |activity score| >= 1, a coherent adjusted P value < 0.05 and both arms aligned).
+False-discovery control assumes valid P values for each signature half and is not guaranteed
+under strong dependence between signatures or a misspecified contrast.
 Pathways come from \code{\link[=pai_enrich]{pai_enrich()}} (over-representation among the Activated and the Inhibited
 targets) or, when no term is significant, from \code{\link[=pai_gsea_pathways]{pai_gsea_pathways()}}. Compound mechanisms come
-from the Chem taxonomy 3.0.1 (\code{\link[=get_l1000_annotation_catalog]{get_l1000_annotation_catalog()}}) and drug families from
+from the Chem taxonomy 3.0.2 (\code{\link[=get_l1000_annotation_catalog]{get_l1000_annotation_catalog()}}) and drug families from
 \code{\link[=pai_familyplot]{pai_familyplot()}}.
 
 \strong{Pages.} Overview, key findings, quality checks and how to read the calls; input check and
@@ -104,7 +108,7 @@ direction, \code{\link[=pai_hubplot]{pai_hubplot()}} with \code{\link[=pai_emapp
 the two hub pages from \code{\link[=pai_gsea_pathways]{pai_gsea_pathways()}}; without pathways, none. \code{enrichment = "core"} keeps
 the first two and the hub genes.
 
-\strong{Checks.} Each check is OK, Check or Caution: gene coverage of the signature genes (>= 90\%,= 70\%, lower); number of CRISPR calls (>= 10, 1-9, 0); share of Discordant pairs in eitherlibrary (<= 10\%, <= 30\%, higher); a proliferation signal in the input (Hallmark E2F targets orG2M checkpoint with adjusted P < 0.05 and |NES| >= 2 gives Check); common hits among the 20strongest compound calls (<= 3, 4-6, more); called genes absent from the input among the 20strongest gene calls (<= 2, 3-5, more); and whether pathways are over-represented among the calls(OK) or only the ranked test is available (Check).
+\strong{Checks.} Each check is OK, Check or Caution: gene coverage of the signature genes (>= 90\%,= 70\%, lower); number of CRISPR calls (>= 10, 1-9, 0); share of Discordant pairs in eitherlibrary (<= 10\%, <= 30\%, higher); a proliferation signal in the input (Hallmark E2F targets orG2M checkpoint with adjusted P < 0.05 and |NES| >= 2 gives Check); common hits among the 20strongest compound calls (<= 3, 4-6, more); called genes absent from the input among the 20strongest gene calls (<= 2, 3-5, more); and whether pathways are over-represented among the calls(OK) or only the ranked test is available (Check). The checks are aids to interpretation thatflag known ways a result can mislead; they do not validate the calls.
 
 \strong{Common hits.} A compound is a common hit when it is called at the end where it usually sits
 in unrelated experiments: its median percentile over 12 public GEO perturbation contrasts (9 groups;

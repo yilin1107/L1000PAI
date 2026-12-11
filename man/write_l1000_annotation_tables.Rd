@@ -22,7 +22,7 @@ object.}
 
 \item{prefix}{Optional filename prefix. Defaults to the library name.}
 
-\item{version}{For \code{chem} results: annotation version, \code{"3.0.1"} (default)
+\item{version}{For \code{chem} results: annotation version, \code{"3.0.2"} (default)
 or \code{"legacy"}.}
 }
 \value{

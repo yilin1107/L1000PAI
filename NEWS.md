@@ -1,3 +1,69 @@
+# L1000PAI 1.1.1
+
+The scoring functions are unchanged: the activity scores, P values and calls of
+`run_l1000_pai()` are identical to 1.1.0.
+
+## Chem taxonomy 3.0.2
+
+- RG-7388 (idasanutlin) and AMG-232 (navtemadlin) are labelled
+  "MDM2-p53 interaction inhibitor" with primary gene `MDM2`. ChEMBL records
+  their mechanism against the MDM2-p53 protein-protein interaction, and 3.0.1
+  expanded that target to both partners ("MDM2/TP53 inhibitor"), which read as
+  if the compounds inhibited p53. The two relabels are author decisions of
+  type `relabel_target` in `get_chem_family_catalog("curation_log")`, citing
+  Ding et al. (J Med Chem 2013) and Sun et al. (J Med Chem 2014); the database
+  evidence, tier, confidence and family memberships are unchanged, and the
+  decision is added to the evidence table as an `AU` record.
+- No other compound, family or membership changed. The class levels of the two
+  compounds now match the other MDM2 antagonists (FamilyClass and BroadClass
+  "Other nuclear protein inhibitor/antagonist").
+- 3.0.2 is the default. Taxonomy 3.0.1 is no longer shipped;
+  `version = "3.0.1"` returns 3.0.2 with a warning.
+
+## One-call report
+
+- The multiple-testing note states the conditions of false-discovery control:
+  valid P values for each signature half, and no guarantee under strong
+  dependence between signatures or a misspecified contrast.
+- The report says that the seven quality checks are aids to interpretation,
+  not validation of the calls. When no check is flagged, page 1 reads
+  "No quality check needs attention" instead of "All quality checks passed".
+- The taxonomy version shown in the report and the Excel dictionary is taken
+  from the package.
+
+## Seeded execution (documentation)
+
+- Seeded enrichment (`seed = TRUE`, or `rng_seed` given) follows the
+  clusterProfiler/DOSE convention `set.seed(.Random.seed)` immediately before
+  fgsea. Because `set.seed()` uses only the first element of `.Random.seed`,
+  this resets the generator to the same state whatever seed was set before:
+  seeded results are reproducible, but the value of `rng_seed` (and of the
+  `seed` argument of `pai_deg_report()` for the L1000 scoring) does not change
+  them. The behaviour is unchanged, so earlier results reproduce exactly; the
+  documentation of `run_l1000_pai()`, `run_l1000_gsea()`,
+  `pai_gsea_pathways()` and `pai_deg_report()` now states it. To draw a
+  different Monte Carlo stream, call `set.seed()` and use `seed = FALSE`.
+- The report's methods page reads "seeded, reproducible" instead of naming a
+  seed value for the L1000 scoring.
+
+## Reproducing published results
+
+- `inst/scripts/install_pinned_scoring_packages.R` installs the Bioconductor
+  3.20 releases of fgsea (1.32.4), DOSE (4.0.1) and clusterProfiler (4.14.6),
+  used for the L1000PAI manuscript, into a separate library. With the same
+  seed, newer releases give the same normalised enrichment scores but slightly
+  different Monte Carlo P values, so some calls near the threshold differ; see
+  the README section "Reproducing published results".
+
+## Bug fix
+
+- `pai_enrich()` stopped with "row names contain missing values" when exactly
+  one tested pathway was missing from the results of one direction (from the
+  Activated results, or from the Inhibited results when two or more pathways
+  were missing from the Activated results). The term table now aligns the two
+  directions by pathway. Wherever `pai_enrich()` completed before, its results
+  are unchanged. A regression test covers both patterns.
+
 # L1000PAI 1.1.0
 
 ## Release compatibility corrections

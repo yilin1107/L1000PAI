@@ -354,7 +354,9 @@ pai_enrichplot <- function(e, n = 4, collections = NULL, cutoff = 0.05, title = 
 #' NES means the pathway's genes sit at the Activated end, a negative NES at the Inhibited end.
 #'
 #' @inheritParams pai_enrich
-#' @param eps,seed Passed to fgsea; the seed makes the P values reproducible.
+#' @param eps,seed Passed to fgsea; the P values are reproducible. With
+#'   clusterProfiler releases whose seeded GSEA resets the generator (as DOSE
+#'   4.0.1 does; see [run_l1000_pai()]), the seed value does not change them.
 #' @return A `pai_pathway_gsea` object with `table`, `results`, `stats` (the activity ranking) and
 #'   `sets`. Entries in `results` are legacy `gseaResult` objects or data.frames
 #'   with the same result columns for the direct fgsea route; `table` is the

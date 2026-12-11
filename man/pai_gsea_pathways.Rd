@@ -25,7 +25,9 @@ vector are used as the collection labels.}
 
 \item{min_size, max_size}{Gene-set size limits, counted within the background.}
 
-\item{eps, seed}{Passed to fgsea; the seed makes the P values reproducible.}
+\item{eps, seed}{Passed to fgsea; the P values are reproducible. With
+clusterProfiler releases whose seeded GSEA resets the generator (as DOSE
+4.0.1 does; see \code{\link[=run_l1000_pai]{run_l1000_pai()}}), the seed value does not change them.}
 
 \item{p_adjust_method}{Multiple-testing correction within each collection and direction.}
 

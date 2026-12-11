@@ -402,7 +402,7 @@
   out[order(out$group_meta_fdr, -abs(out$group_meta_z), -out$n_meta_sig, out$category), , drop = FALSE]
 }
 
-.build_chem_annotation_tables <- function(annotated_result, version = "3.0.1") {
+.build_chem_annotation_tables <- function(annotated_result, version = "3.0.2") {
   if (identical(version, "legacy")) {
     return(list(
       annotated_result = annotated_result,
@@ -419,20 +419,23 @@
   )
 }
 
-.chem_catalog_versions <- function() c("3.0.1", "legacy")
+.chem_catalog_versions <- function() c("3.0.2", "legacy")
 
 .resolve_chem_catalog_version <- function(version) {
   if (is.null(version)) {
-    return("3.0.1")
+    return("3.0.2")
+  }
+  if (identical(version, "3.0.1")) {
+    return(.chem_family_version_arg(version))
   }
   match.arg(version, .chem_catalog_versions())
 }
 
-# One row per Chem library term from the taxonomy 3.0.1 term annotation, in the
+# One row per Chem library term from the taxonomy 3.0.2 term annotation, in the
 # shape of an annotation catalog. Class columns are filled only for tier A
 # (curated mechanism) and tier B (bioactivity) calls.
 .chem_catalog_v3 <- function() {
-  ann <- get_chem_family_catalog("term_annotation", "3.0.1")
+  ann <- get_chem_family_catalog("term_annotation", "3.0.2")
   data.frame(
     compound_name = ann$library_term,
     BroadClass = ann$class_broad,
@@ -507,7 +510,7 @@ available_l1000_annotation_catalogs <- function() {
 #' Load the packaged annotation catalog used to annotate `chem`, `ligand`, or
 #' `kinase_gpcr` results.
 #'
-#' For `chem`, the default is the taxonomy 3.0.1 call for each compound: the
+#' For `chem`, the default is the taxonomy 3.0.2 call for each compound: the
 #' primary target genes and action, three class levels (`TargetClass`,
 #' `FamilyClass`, `BroadClass`), the evidence tier (`A` curated mechanism in
 #' ChEMBL, the Guide to PHARMACOLOGY or LINCS 2020, or an author decision;
@@ -519,7 +522,7 @@ available_l1000_annotation_catalogs <- function() {
 #' `MechanismClass`, `TargetFamily`).
 #'
 #' @param library One of `available_l1000_annotation_catalogs()`.
-#' @param version For `chem` only: `"3.0.1"` (default) or `"legacy"`. Ignored
+#' @param version For `chem` only: `"3.0.2"` (default) or `"legacy"`. Ignored
 #'   for the other libraries.
 #'
 #' @return A data.frame annotation catalog.
@@ -536,7 +539,7 @@ get_l1000_annotation_catalog <- function(
     return(get(cache_key, envir = .l1000_annotation_cache, inherits = FALSE))
   }
 
-  if (library == "chem" && version == "3.0.1") {
+  if (library == "chem" && version == "3.0.2") {
     catalog <- .chem_catalog_v3()
     assign(cache_key, catalog, envir = .l1000_annotation_cache)
     return(catalog)
@@ -563,7 +566,7 @@ get_l1000_annotation_catalog <- function(
 #' @param x An `L1000PAIResult` object or a result data.frame.
 #' @param library Optional library name when `x` is not an `L1000PAIResult`
 #'   object.
-#' @param version For `chem` results: annotation version, `"3.0.1"` (default)
+#' @param version For `chem` results: annotation version, `"3.0.2"` (default)
 #'   or `"legacy"`; see [get_l1000_annotation_catalog()].
 #'
 #' @return A data.frame with annotation columns appended.
@@ -594,8 +597,8 @@ annotate_l1000_result <- function(x, library = NULL, version = NULL) {
 #' @param x An `L1000PAIResult` object or a result data.frame.
 #' @param library Optional library name when `x` is not an `L1000PAIResult`
 #'   object.
-#' @param version For `chem` results: annotation version, `"3.0.1"` (default)
-#'   or `"legacy"`. Version 3.0.1 summarizes by `BroadClass`, `FamilyClass`
+#' @param version For `chem` results: annotation version, `"3.0.2"` (default)
+#'   or `"legacy"`. Version 3.0.2 summarizes by `BroadClass`, `FamilyClass`
 #'   and `TargetClass`; `"legacy"` by `BigClass`, `MechanismClass` and
 #'   `TargetFamily`.
 #'
@@ -666,7 +669,7 @@ annotated_result_table <- function(x) {
 #' @param library Optional library name when `x` is not an `L1000PAIResult`
 #'   object.
 #' @param prefix Optional filename prefix. Defaults to the library name.
-#' @param version For `chem` results: annotation version, `"3.0.1"` (default)
+#' @param version For `chem` results: annotation version, `"3.0.2"` (default)
 #'   or `"legacy"`.
 #'
 #' @return Invisibly returns the named list of tables that were written.

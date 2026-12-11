@@ -228,7 +228,7 @@ utils::globalVariables(c("v", "side", "nes", "txt", "label", "k", "e", "lab"))
   tx$chem_top <- sprintf("Top Concordant: %s. Top Opposing: %s.", mech(conc), mech(opp))
   att <- o$checks[o$checks$status != "OK", ]
   tx$attention <- if (nrow(att)) sprintf("%d of %d quality checks need a look: %s. Page %d explains each one.", nrow(att), nrow(o$checks),
-    paste(tolower(att$check), collapse = ", "), .rp_pn(o, "cautions")) else "All quality checks passed."
+    paste(tolower(att$check), collapse = ", "), .rp_pn(o, "cautions")) else "No quality check needs attention."
   tx
 }
 
@@ -950,10 +950,10 @@ utils::globalVariables(c("v", "side", "nes", "txt", "label", "k", "e", "lab"))
          .rp_tbl(.rp_compound_rows(utils::head(conc, n)), tw, styles = st),
          .rp_section("Strongest Opposing (reverse profile)", sprintf("%s in total", .fmt_n(nrow(opp)))),
          .rp_tbl(.rp_compound_rows(utils::head(opp, n)), tw, styles = st),
-         .rp_text_blk(paste("Mechanism: Chem taxonomy 3.0.1. Evidence: A curated mechanism (ChEMBL, Guide to PHARMACOLOGY, LINCS 2020 or an author",
+         .rp_text_blk(paste0("Mechanism: Chem taxonomy ", .default_chem_family_version(), ". ", paste("Evidence: A curated mechanism (ChEMBL, Guide to PHARMACOLOGY, LINCS 2020 or an author",
            "decision), B bioactivity only, C/D legacy label only, U unknown, X not a small molecule; then how many sources agree. Usual position:",
            "the compound's median percentile in 12 unrelated public perturbation experiments, in 9 groups (100% = always the most similar). A common hit sits at the",
-           "same end in most of them, so its match here is less specific."), size = 6.3, col = .tok$muted)))
+           "same end in most of them, so its match here is less specific.")), size = 6.3, col = .tok$muted)))
 }
 .rp_page_classes <- function(o) {
   kt <- o$classes
@@ -965,7 +965,7 @@ utils::globalVariables(c("v", "side", "nes", "txt", "label", "k", "e", "lab"))
   fw <- if (is.null(fp)) 92 else attr(fp, "size_mm")[["width"]]
   sw <- .rp_L$W - fw - 2; iw <- .rp_inner(sw)
   side <- .rp_col(list(.rp_space(1), .rp_box(list(.rp_box_title("Curated drug families", iw),
-    .rp_text_blk(paste("Each bar is a hand-checked family of compounds with the same direct target (taxonomy 3.0.1, evidence tiers A and B).",
+    .rp_text_blk(paste(sprintf("Each bar is a hand-checked family of compounds with the same direct target (taxonomy %s, evidence tiers A and B).", .default_chem_family_version()),
       "It shows the share of the family's compounds called on each side, with the count. One member agreeing is weak support; most",
       "members agreeing is strong support."), size = 6.8, width = iw, after = 0.4)), width = sw)), sw)
   cp <- .rp_plot_classes(o$classes)
@@ -1031,15 +1031,20 @@ utils::globalVariables(c("v", "side", "nes", "txt", "label", "k", "e", "lab"))
     c("Similarity, not proof.", "A call means that the genes changed in your contrast overlap, in a direction-consistent way, with those changed after a knockout or a compound in L1000 experiments. It does not show that the gene or drug target is altered in your samples."),
     c("Cell-line context.", "L1000 signatures come from short-term perturbations of cultured, mostly cancer, cell lines, measured on about 1,000 landmark genes with the rest inferred. Tissue contrasts also reflect cell-type composition."),
     c("Compounds are hypotheses.", "An Opposing compound reverses the profile in cell lines; this is a lead to test, not evidence of benefit or safety."),
-    c("Mechanism labels.", "Taxonomy 3.0.1 gives each compound a target and an evidence tier. Rely on tier A; treat tier B with care and lower tiers as unknown."),
-    c("Multiple testing.", "Adjusted P values control the false discovery rate within each library; a long list of calls is expected to include some false ones."))
+    c("Mechanism labels.", sprintf("Taxonomy %s gives each compound a target and an evidence tier. Rely on tier A; treat tier B with care and lower tiers as unknown.", .default_chem_family_version())),
+    c("Multiple testing.", paste("Adjusted P values are Benjamini\u2013Hochberg values over all pairs of each library. False-discovery control assumes valid",
+      "P values for each signature half; it is not guaranteed when signatures are strongly dependent or the contrast is misspecified (for",
+      "example by batch, cell-type composition or confounding). A long list of calls is expected to include some false ones.")),
+    c("Quality checks.", paste("The seven checks flag known ways a result can mislead. They are aids to interpretation, not validation: a contrast",
+      "that passes every check can still give false calls, and confirmation needs independent data or experiments.")))
   nxt <- list(
     c("Open the Excel workbook.", "Sheet Summary repeats this report; CRISPR_targets and Chem_compounds hold every target with its halves, P values, mechanism and flags."),
     c("Look for agreement across levels.", "A gene call, its pathway and a compound acting on that gene pointing the same way is stronger than any single call."),
     c("Confirm in your own data or experiments.", "For example the expression or activity of the top genes, or a test of the top compounds in a relevant model."))
   sp_cards <- unlist(lapply(cards, function(cd) list(cd, .rp_space(0.6))), recursive = FALSE)
   c(.rp_page_head(o, "cautions",
-      sprintf("%d of the %d quality checks need attention for this contrast. Each flag is explained below, followed by notes that apply to every L1000PAI result.",
+      sprintf(paste("%d of the %d quality checks need attention for this contrast. The checks are aids to interpretation, not validation.",
+                    "Each flag is explained below, followed by notes that apply to every L1000PAI result."),
               sum(ch$status != "OK"), nrow(ch))),
     list(.rp_section("Flags for this contrast")), sp_cards,
     list(.rp_space(1), .rp_section("Notes for every report"), .rp_bullets(general, size = 6.9), .rp_space(0.5),
@@ -1050,7 +1055,7 @@ utils::globalVariables(c("v", "side", "nes", "txt", "label", "k", "e", "lab"))
   sc <- .pai_semantics("crispr", .pai_score_direction(o$x, "crispr")); sx <- .pai_semantics("chem", .pai_score_direction(o$xc, "chem"))
   meth <- c(sprintf(paste("Genes were ranked by %s; for duplicate genes the entry with the largest absolute statistic was kept. Each L1000",
     "consensus signature has an up half and a down half (the genes that go up or down after the perturbation). Both halves were tested",
-    "against the ranking with fgsea (multilevel; gene sets of 10\u2013500 genes; eps 1e\u221210; seed %s; observed-tail P values)."), o$prep$stat_method, o$meta$seed),
+    "against the ranking with fgsea (multilevel; gene sets of 10\u2013500 genes; eps 1e\u221210; seeded, reproducible; observed-tail P values)."), o$prep$stat_method),
     sprintf(paste("Activity score: knockouts %s; compounds %s. A call requires |activity score| \u2265 %s, a coherent P value below %s after",
       "Benjamini\u2013Hochberg adjustment over all pairs, and both halves aligned. Pairs whose two halves are both significant with the same",
       "sign are Discordant."), sub("Activity score  ", "", sc$score_label), sub("Activity score  ", "", sx$score_label),
@@ -1124,7 +1129,7 @@ utils::globalVariables(c("v", "side", "nes", "txt", "label", "k", "e", "lab"))
     d("Chem_compounds", compound = "Compound", call = "Concordant (similar profile), Opposing (reverse), Discordant or Not called",
       activity_score = "NES Up - NES Down; positive = resembles the compound", activity_percentile = "Rank among all compounds (100% = most Concordant)",
       padj_coherent = "BH-adjusted coherent P value", nes_up_arm = "NES of the genes that go up after the compound", nes_down_arm = "NES of the genes that go down",
-      mechanism = "Target class from Chem taxonomy 3.0.1", target_genes = "Primary target genes", mechanism_family = "Family class",
+      mechanism = paste("Target class from Chem taxonomy", .default_chem_family_version()), target_genes = "Primary target genes", mechanism_family = "Family class",
       mechanism_class = "Broad class", evidence_tier = "A curated mechanism; B bioactivity only; C/D legacy label only; U unknown; X not a small molecule",
       evidence_confidence = "corroborated (2+ sources), single, conflict, author_curated", evidence_sources = "Sources behind the call",
       evidence_records = "Record identifiers (ChEMBL, GtoPdb, LINCS 2020 IDs)", common_reference_percentile = "Median percentile across 12 unrelated public perturbation contrasts (9 groups)",
@@ -1345,9 +1350,11 @@ utils::globalVariables(c("v", "side", "nes", "txt", "label", "k", "e", "lab"))
 #' **Scoring.** Both libraries are scored with [run_l1000_pai()] in paired mode (fgsea, gene sets of
 #' 10-500 genes, eps 1e-10, observed-tail P values, Benjamini-Hochberg adjustment over pairs; a call
 #' needs |activity score| >= 1, a coherent adjusted P value < 0.05 and both arms aligned).
+#' False-discovery control assumes valid P values for each signature half and is not guaranteed
+#' under strong dependence between signatures or a misspecified contrast.
 #' Pathways come from [pai_enrich()] (over-representation among the Activated and the Inhibited
 #' targets) or, when no term is significant, from [pai_gsea_pathways()]. Compound mechanisms come
-#' from the Chem taxonomy 3.0.1 ([get_l1000_annotation_catalog()]) and drug families from
+#' from the Chem taxonomy 3.0.2 ([get_l1000_annotation_catalog()]) and drug families from
 #' [pai_familyplot()].
 #'
 #' **Pages.** Overview, key findings, quality checks and how to read the calls; input check and
@@ -1368,7 +1375,8 @@ utils::globalVariables(c("v", "side", "nes", "txt", "label", "k", "e", "lab"))
 #' G2M checkpoint with adjusted P < 0.05 and |NES| >= 2 gives Check); common hits among the 20
 #' strongest compound calls (<= 3, 4-6, more); called genes absent from the input among the 20
 #' strongest gene calls (<= 2, 3-5, more); and whether pathways are over-represented among the calls
-#' (OK) or only the ranked test is available (Check).
+#' (OK) or only the ranked test is available (Check). The checks are aids to interpretation that
+#' flag known ways a result can mislead; they do not validate the calls.
 #'
 #' **Common hits.** A compound is a common hit when it is called at the end where it usually sits
 #' in unrelated experiments: its median percentile over 12 public GEO perturbation contrasts (9 groups;
@@ -1396,7 +1404,9 @@ utils::globalVariables(c("v", "side", "nes", "txt", "label", "k", "e", "lab"))
 #'   enrichment display of the package; `"core"` the overview, the top terms and the hub genes;
 #'   `"none"` none.
 #' @param excel Write the Excel workbook (default `TRUE`).
-#' @param seed Seed of every random step, so that a report can be repeated exactly.
+#' @param seed Seed passed to the scoring and pathway functions and used for the proliferation check,
+#'   so that a report can be repeated exactly. The L1000 scoring uses seeded execution, which resets the
+#'   generator to a fixed state (see [run_l1000_pai()]), so its results do not depend on this value.
 #' @param results Optional `list(crispr = , chem = )` of `L1000PAIResult` objects already computed
 #'   from the same table with [run_l1000_pai()] at the settings above, to skip scoring.
 #' @param input_label Name of the input shown in the report, for example the file name.
@@ -1533,7 +1543,7 @@ pai_deg_report <- function(deg, contrast = "Contrast", out_dir = ".", file_stem 
     tryCatch(as.character(utils::packageVersion(p)), error = function(e) "not installed"), "")
   src <- tryCatch(L1000PAIdata::l1000pai_data_sources(), error = function(e) NULL)
   sha <- if (is.null(src)) c(crispr = "not available", chem = "not available") else stats::setNames(src$content_sha256, src$library_id)
-  tax <- get_chem_family_catalog("term_annotation")$taxonomy_version[1] %||% "3.0.1"
+  tax <- get_chem_family_catalog("term_annotation")$taxonomy_version[1] %||% .default_chem_family_version()
   prolif_version <- attr(.rp_prolif_sets(), "db_version")
   o$meta <- list(contrast = contrast, seed = seed, collections = collections, versions = vers, taxonomy = tax, sha = sha,
     reference_version = "v2 (12 contrasts, 9 groups)", msigdb = paste("MSigDB", prolif_version), n_pages = length(o$page_keys),

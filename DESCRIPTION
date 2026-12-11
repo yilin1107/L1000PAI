@@ -1,7 +1,7 @@
 Package: L1000PAI
 Title: Direction-Aware Perturbation Activity Inference from Ranked
     Transcriptomic Signatures
-Version: 1.1.0
+Version: 1.1.1
 Authors@R:
     person("Yilin", "Chiu", , "yilin1107@mail.ndmutsgh.edu.tw", role = c("aut", "cre"))
 Description: Infers the activity of genes and compounds from a ranked

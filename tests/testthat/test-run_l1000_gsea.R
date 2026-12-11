@@ -278,3 +278,25 @@ test_that("run_l1000_gsea is reproducible with rng_seed", {
 
   expect_equal(first, second)
 })
+
+test_that("seeded execution resets the generator, so the rng_seed value does not change results", {
+  testthat::skip_if_not_installed("clusterProfiler")
+  withr_state <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
+  on.exit(if (!is.null(withr_state)) assign(".Random.seed", withr_state, envir = globalenv()), add = TRUE)
+
+  set.seed(7)
+  genes <- sprintf("G%04d", seq_len(1500))
+  ranks <- stats::setNames(sort(stats::rnorm(1500), decreasing = TRUE), genes)
+  term2gene <- do.call(rbind, lapply(seq_len(12), function(i) {
+    data.frame(term = sprintf("SET%02d", i), gene = sample(genes, 40), stringsAsFactors = FALSE)
+  }))
+  run <- function(...) suppressWarnings(as.data.frame(run_l1000_gsea(ranks, term2gene, min_gs_size = 10,
+    pvalue_cutoff = 1, ...)))
+  a <- run(rng_seed = 1L)
+  b <- run(rng_seed = 2L)
+  expect_equal(a$pvalue, b$pvalue)                       # seeded runs share one random stream
+  set.seed(1); c1 <- run(seed = FALSE)
+  set.seed(2); c2 <- run(seed = FALSE)
+  expect_equal(c1$NES, c2$NES, tolerance = 0.05)
+  expect_false(isTRUE(all.equal(c1$pvalue, c2$pvalue)))  # unseeded runs follow set.seed()
+})

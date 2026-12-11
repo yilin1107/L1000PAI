@@ -12,7 +12,7 @@ annotate_l1000_result(x, library = NULL, version = NULL)
 \item{library}{Optional library name when \code{x} is not an \code{L1000PAIResult}
 object.}
 
-\item{version}{For \code{chem} results: annotation version, \code{"3.0.1"} (default)
+\item{version}{For \code{chem} results: annotation version, \code{"3.0.2"} (default)
 or \code{"legacy"}; see \code{\link[=get_l1000_annotation_catalog]{get_l1000_annotation_catalog()}}.}
 }
 \value{

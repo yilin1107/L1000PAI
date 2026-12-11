@@ -117,3 +117,38 @@ test_that("palette, style sheet, report and pai_save()", {
   expect_true(file.exists(f))
   expect_error(pai_save(1, f), "plotting function")
 })
+
+test_that("pai_enrich() builds its term table when a pathway is tested in one direction only", {
+  # The term table aligns the two directions by pathway. In 1.1.1 before release, pai_enrich() stopped
+  # ("row names contain missing values") when exactly one pathway was missing from the results of one
+  # direction; the values are the same whichever pathways are missing.
+  fx <- toy_plot_fixture()
+  d <- as.data.frame(result_table(fx$x)); d$activity_class <- as.character(d$activity_class)
+  act <- d$perturbagen[d$activity_class == "Activated"]; inh <- d$perturbagen[d$activity_class == "Inhibited"]
+  none <- d$perturbagen[d$activity_class == "Not_significant"]
+  write_sets <- function(sets) {
+    f <- tempfile(fileext = ".gmt")
+    writeLines(vapply(names(sets), function(p) paste(c(p, p, sets[[p]]), collapse = "\t"), character(1)), f)
+    f
+  }
+  check <- function(gmt, act_sets, inh_sets) {
+    # clusterProfiler warns that q-values cannot be estimated from so few P values
+    e <- suppressWarnings(pai_enrich(d, collections = c(Toy = gmt), min_size = 5, library = "crispr"))
+    tt <- e$terms$table
+    expect_setequal(tt$ID, c(act_sets, inh_sets))
+    expect_identical(nrow(tt), length(unique(e$table$ID)))
+    expect_equal(tt$padj_inhibited[tt$ID %in% act_sets], rep(1, length(act_sets)))
+    expect_equal(tt$padj_activated[tt$ID %in% inh_sets], rep(1, length(inh_sets)))
+    ea <- e$table[e$table$direction == "Activated", ]
+    expect_equal(tt$padj_activated[match(ea$ID, tt$ID)], ea$p.adjust)
+    expect_true(all(tt$direction[tt$ID %in% act_sets] == "Activated"))
+    expect_true(all(tt$direction[tt$ID %in% inh_sets] == "Inhibited"))
+    expect_true(all(tt$n_inhibited[tt$ID %in% act_sets] == 0))
+  }
+  # one pathway missing from the Activated results
+  check(write_sets(list(ACT_1 = c(act[1:10], none[1:3]), ACT_2 = c(act[11:20], none[4:6]),
+                        INH_1 = c(inh[1:10], none[7:9]))), c("ACT_1", "ACT_2"), "INH_1")
+  # two missing from the Activated results and one from the Inhibited results
+  check(write_sets(list(ACT_1 = c(act[1:10], none[1:3]), INH_1 = c(inh[1:10], none[7:9]),
+                        INH_2 = c(inh[11:20], none[10:12]))), "ACT_1", c("INH_1", "INH_2"))
+})
