@@ -11,6 +11,12 @@ stopifnot(length(args) == 2L)
 description <- args[[1]]
 data_tag <- args[[2]]
 
+# The base image pins CRAN to a dated snapshot. Current Bioconductor packages can need CRAN packages that
+# are newer than that snapshot (ggtree needs treelayout), so use the current repository of the same mirror.
+cran <- getOption("repos")[["CRAN"]]
+options(repos = c(CRAN = sub("/[0-9]{4}-[0-9]{2}-[0-9]{2}/?$", "/latest", cran)))
+message("CRAN repository: ", getOption("repos")[["CRAN"]])
+
 listed <- function(file, fields) {
   x <- read.dcf(file, fields = fields)
   x <- unlist(strsplit(x[!is.na(x)], ","))
@@ -20,8 +26,10 @@ listed <- function(file, fields) {
 
 # Shared libraries that installed packages link to but the system does not provide. The binary packages
 # of the CRAN mirror expect some system libraries at run time (for example libuv for fs).
+# The packages that come with R are left out: the base image has no Tcl/Tk for tcltk, which nothing here uses.
 unresolved <- function() {
   so <- list.files(.libPaths(), pattern = "[.]so$", recursive = TRUE, full.names = TRUE)
+  so <- so[!basename(dirname(dirname(so))) %in% rownames(installed.packages(priority = "base"))]
   out <- lapply(so, function(f) {
     x <- suppressWarnings(system2("ldd", shQuote(f), stdout = TRUE, stderr = FALSE))
     x <- grep("not found", x, value = TRUE)
