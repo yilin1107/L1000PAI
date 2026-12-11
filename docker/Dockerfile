@@ -23,10 +23,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Dependencies first, so that a change in the package code does not reinstall them.
 COPY DESCRIPTION /src/L1000PAI/DESCRIPTION
-RUN Rscript -e 'install.packages(c("BiocManager", "remotes"))' \
- && Rscript -e 'options(repos = BiocManager::repositories()); remotes::install_deps("/src/L1000PAI", dependencies = c("Depends", "Imports"), upgrade = "never")' \
- && Rscript -e 'install.packages(c("shiny", "bslib", "DT"))' \
- && Rscript -e 'remotes::install_github("yilin1107/L1000PAIdata@v1.0.0", upgrade = "never")'
+COPY docker/install_deps.R /src/install_deps.R
+RUN Rscript /src/install_deps.R /src/L1000PAI/DESCRIPTION v1.0.0
 
 COPY . /src/L1000PAI
 RUN R CMD INSTALL --no-docs --no-multiarch /src/L1000PAI \
